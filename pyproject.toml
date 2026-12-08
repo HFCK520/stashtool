@@ -1,0 +1,28 @@
+[project]
+name = "stashtool"
+version = "1.0.0"
+description = "Stash → Emby protocol gateway with a self-hosted admin UI"
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "httpx>=0.27",
+    "Pillow>=10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/"
+
+[project.scripts]
+stashtool = "stashtool.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["stashtool"]
+# webui/ 是 admin-ui 的构建产物，本来就在 stashtool 包目录里，
+# 由 packages 规则一并打进 wheel。不要再 force-include 一次（会重复入包）。

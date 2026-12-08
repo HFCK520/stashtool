@@ -1,0 +1,7 @@
+# 容器运行期依赖（与 pyproject.toml 的 dependencies 保持同步）
+# watchfiles：uvicorn --reload 用，源码挂载进容器后改代码即热重载
+fastapi>=0.110
+uvicorn[standard]>=0.27
+httpx>=0.27
+Pillow>=10.0
+watchfiles>=0.21

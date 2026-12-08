@@ -1,0 +1,17 @@
+{
+  "name": "sjp-jscss",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SJP「个性化管理」注入用的 JS 条目源码（模块化）与构建产物",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node tools/equivalence.mjs",
+    "all": "node build.mjs && node tools/equivalence.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0",
+    "acorn-walk": "^8.3.4",
+    "esbuild": "^0.28.2"
+  }
+}

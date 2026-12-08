@@ -1,0 +1,46 @@
+[
+  {
+    "id": "preview-timeline",
+    "dist": "sjp-preview-timeline.js",
+    "entryName": "SJP 预览时间轴",
+    "description": "播放页「预览」标签：Stash 风格缩略图时间轴，随播放滚动，点击跳转",
+    "bytes": 86662,
+    "lines": 2887,
+    "sha256": "c6d418511a38b9b68906a53d0b6018969e6c8ecc4ba5296ed3b77a60dfe985b7",
+    "source": "assets/preview-timeline/sjp-preview-timeline.js",
+    "inputs": 15
+  },
+  {
+    "id": "public-mode-mask",
+    "dist": "public-mode-mask.js",
+    "entryName": "公共模式模糊遮罩",
+    "description": "公共模式下用 CSS 模糊并压暗网页中的封面、剧照和详情图；只改显示，不处理原图",
+    "bytes": 3355,
+    "lines": 104,
+    "sha256": "fcca7767715709c6f82a53928f6d076a92b5fd59799d5f552b2b231264e1b468",
+    "source": "src/public-mode-mask/main.js",
+    "inputs": 1
+  },
+  {
+    "id": "stash-card-preview",
+    "dist": "stash-card-preview.js",
+    "entryName": "Stash 卡片预览",
+    "description": "场景卡片悬停 / 触屏点一下原地播放 Stash 动画预览（一直循环，再点进详情），mp4 / webp 可切：StashCardPreview.setMode(\"webp\")",
+    "bytes": 21384,
+    "lines": 661,
+    "sha256": "961f31ed971d690d58ffff1ffd13994ed2cf05703542885edcfaa36f8ed43f70",
+    "source": "src/stash-card-preview/main.js",
+    "inputs": 9
+  },
+  {
+    "id": "stash-gesture",
+    "dist": "stash-gesture.js",
+    "entryName": "Stash 客户端手势",
+    "description": "播放页全屏手势：长按 2×、横拖 seek（驱动原生 OSD 进度条 + 边缘续拖）、右半屏音量、左半屏亮度。从客户端内置插件搬到服务端注入，改手势不用重装 APK。",
+    "bytes": 16897,
+    "lines": 557,
+    "sha256": "ef5e7bc5635568dd7ca1c69ce21269907666f98b6e2ad2d3f4a554d381fca0bb",
+    "source": "assets/stash-gesture/stashgesture-plugins.js",
+    "inputs": 7
+  }
+]

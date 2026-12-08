@@ -1,0 +1,43 @@
+<div class="playbackMultiply hide">
+        <style>
+            @-webkit-keyframes flowCss {
+                0% {
+                    background-position: 0 0;
+                }
+
+                100% {
+                    background-position: -400% 0;
+                }
+            }
+
+            @keyframes flowCss {
+                0% {
+                    background-position: 0 0;
+                }
+
+                100% {
+                    background-position: -400% 0;
+                }
+            }
+
+            .playbackMultiply {
+                text-align: center;
+            }
+
+            .playbackMultiply::before {
+                content: "▶▶▶";
+                background: linear-gradient(90deg, #fff, #fff0, #fff0);
+                filter: drop-shadow(0px 0px 3px #000);
+                color: rgba(0, 0, 0, 0);
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-background-size: 200% 200%;
+                background-size: 200% 200%;
+                animation: flowCss 1.2s infinite linear;
+                padding-top: 0.3em;
+                font-size: 1.2em;
+                margin-left: -2.0%;
+                position: absolute;
+            }
+        </style>
+    </div>

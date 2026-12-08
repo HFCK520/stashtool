@@ -1,0 +1,58 @@
+{
+  "id": "stash-card-preview",
+  "title": "Stash 卡片 · 悬停动态预览",
+  "source": "src/stash-card-preview/main.js",
+  "dist": "stash-card-preview.js",
+  "entryName": "Stash 卡片预览",
+  "description": "场景卡片悬停 / 触屏点一下原地播放 Stash 动画预览（一直循环，再点进详情），mp4 / webp 可切：StashCardPreview.setMode(\"webp\")",
+  "modules": [
+    {
+      "file": "env.js",
+      "title": "运行环境",
+      "summary": "window / document 引用（CustomCssJS 的 new Function 执行环境）。",
+      "units": ["global", "doc"]
+    },
+    {
+      "file": "10-constants.js",
+      "title": "常量与状态",
+      "summary": "版本号、样式 id、localStorage 配置键、卡片封面里 scene-<id> 的正则、默认配置（mode/soundOnTap/hoverDelayMs/tapMaxMs/touchMoveCancelPx/startTimeoutMs/failureTtlMs）与运行期状态（单例 video/img、计时器、失败冷却表）。",
+      "units": ["BUILD", "STYLE_ID", "STORE_KEY", "ITEM_RE", "DEFAULTS", "state", "log"]
+    },
+    {
+      "file": "20-config.js",
+      "title": "配置读取与切换",
+      "summary": "默认值 ← window.StashCardPreviewConfig ← localStorage 的合并、mode 归一化、setMode / setEnabled（改完下一张卡片即生效）。",
+      "units": ["normalizeMode", "readStored", "saveStored", "config", "setMode", "setEnabled"]
+    },
+    {
+      "file": "30-target.js",
+      "title": "卡片识别",
+      "summary": "媒体库卡片判定（.itemsContainer 内；详情页只放行 .similarItemsContainer「其他类似」与 .linkedItems「项目/出演的视频」，章节/剧照/所属合集/大封面排除）、从封面 img.src / background-image 里取 scene-<id>、绝对接口前缀 itemBase（客户端是 file:// 页面）、覆盖层宿主 .cardImageContainer。",
+      "units": ["cardOf", "isLibraryCard", "matchItem", "imageSource", "sceneIdOf", "apiOrigin", "itemBase", "layerHost"]
+    },
+    {
+      "file": "40-overlay.js",
+      "title": "覆盖层（样式 + 单例 video/img）",
+      "summary": "样式注入、单例 <video>（muted/loop/playsinline/preload=auto）与 <img> 的创建、搬移挂载、hide（pause + 断 src 断下载）。",
+      "units": ["ensureStyles", "videoLayer", "imageLayer", "attach", "hide", "releaseAll"]
+    },
+    {
+      "file": "50-playback.js",
+      "title": "播放调度",
+      "summary": "start 返回是否真的起播（触屏据此决定吞不吞 click）、触屏点按带声音（被拦下退回静音）、mp4↔webp 的 auto 回落、出画面才淡入、超时与失败冷却表、按绝对前缀拼预览地址。",
+      "units": ["failedRecently", "markFailed", "clearCurrent", "stop", "begin", "start"]
+    },
+    {
+      "file": "60-events.js",
+      "title": "事件（委托）",
+      "summary": "pointerover/out 悬停、pointerdown 记起点 + pointerup 判轻触（位移 touchMoveCancelPx / 时长 tapMaxMs）起播、pointercancel 只丢待判定、起播那一下的 click 拦截、滚动与路由/可见性变化时收尾。",
+      "units": ["onPointerOver", "onPointerOut", "onPointerDown", "onPointerUp", "onPointerCancel", "onClickCapture", "onScroll", "onVisibilityChange", "watchCurrent", "bind"]
+    },
+    {
+      "file": "main.js",
+      "title": "入口（安装）",
+      "summary": "减少动态效果时跳过、防重复安装、挂监听、暴露 window.StashCardPreview（mode/setMode/setEnabled）。",
+      "units": ["prefersReducedMotion", "install"]
+    }
+  ]
+}

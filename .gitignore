@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+config-dev/
+config/
+dist/
+*.log
+.DS_Store
+.env
+
+# Emby 网页客户端与插件页资源：属于上游 Emby / 第三方插件的代码，不随本仓库分发。
+# 用 `python3 scripts/fetch_webclient.py` 从你自己的 Emby 抽到下面两个目录。
+stashtool/webclient/
+stashtool/emby/plugin_pages/
+
+# webclient-jscss 的构建产物随仓库走（部署到 config 需要，不要求装 node）
+!webclient-jscss/dist/
+!webclient-jscss/dist/**

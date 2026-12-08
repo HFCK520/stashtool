@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 语法检查
+        run: python -m compileall -q stashtool scripts
+
+      - name: 核心 schema ↔ 前端布局契约
+        run: python scripts/check_ui_coverage.py
+
+      - name: 自带单测（隔离临时目录，不需要 Stash）
+        run: |
+          PYTHONPATH=. python scripts/verify_bridges.py
+          PYTHONPATH=. python scripts/verify_custom_libraries.py
+          PYTHONPATH=. python scripts/verify_client_profiles.py
+          PYTHONPATH=. python scripts/verify_public_mode.py
+          PYTHONPATH=. python scripts/verify_public_ban.py
+
+      - name: 前端构建（产物需与仓库里的 webui/ 一致）
+        run: |
+          cd admin-ui
+          npm ci
+          npm run build
+          cd ..
+          git diff --exit-code -- stashtool/webui || (echo "::error::webui 构建产物与源码不一致，请提交 npm run build 的结果"; exit 1)
+
+      - name: 注入脚本构建一致性
+        run: |
+          cd webclient-jscss
+          npm ci
+          node build.mjs
+          cd ..
+          git diff --exit-code -- webclient-jscss/dist || (echo "::error::webclient-jscss/dist 与源码不一致"; exit 1)

@@ -1,0 +1,38 @@
+stashtool
+=========
+
+Copyright (C) 2026 stashtool contributors
+
+本程序是自由软件：你可以依据 GNU Affero 通用公共许可证（第 3 版，或你选择的任何更新版本）
+的条款重新发布和/或修改它。许可证正文见随附的 LICENSE（与官方 AGPL-3.0 文本逐字一致）。
+本程序按「希望它有用，但不作任何担保」发布，详见 LICENSE 第 15、16 条。
+
+本项目的协议实现与部分映射逻辑派生自以下 MIT 许可项目，按其要求保留归属：
+
+  Stash-Jellyfin-Proxy
+  Copyright (c) 2024 feldorn
+  https://github.com/feldorn/Stash-Jellyfin-Proxy
+  MIT License —— 全文见随附的 MIT-Stash-Jellyfin-Proxy.txt
+
+本项目整体以 GNU AGPL-3.0-or-later 发布（见 LICENSE）。上游 MIT 代码并入本项目后，
+其副本适用 AGPL 条款；单独取用上游原项目时仍适用其 MIT 条款。
+
+参考实现（未复制代码）：
+
+  MoviePilot / MoviePilot-Frontend —— https://github.com/jxxghp/MoviePilot
+  管理界面的信息架构、设置页分组、主题令牌分层与响应式断点参照其前端实现；
+  前端为对照重写，非代码拷贝。
+
+  Rustyfin / rustyfin —— https://github.com/Sulkta/rustyfin （AGPL-3.0）
+  纯 Rust 的 Jellyfin/Emby 协议 clean-room 实现；核对端点形状、鉴权头解析与
+  `/socket` 会话行为时用作对照实现。未复制其代码。
+
+第三方组件（以各自许可为准，不在本仓库内分发）：
+
+  - Emby Server 的网页客户端（`/web/**`）与插件设置页：由使用者用
+    `scripts/fetch_webclient.py` 从自己的 Emby 实例抽取，仓库不包含这些文件。
+  - AVDB Magic Tools：闭源的 Emby 社区插件（上游只发布 DLL，仓库无许可证声明）。
+    本仓库**不分发**它的任何前端脚本；`stashtool/emby/endpoints/avdb.py` 是本项目
+    自己写的服务端数据端点。
+  - 字体：`stashtool/emby/fonts/EmblemaOne.ttf`（SIL OFL 1.1）、
+    `stashtool/emby/fonts/chaohei.ttf`（随仓库用于兜底文字图标）。

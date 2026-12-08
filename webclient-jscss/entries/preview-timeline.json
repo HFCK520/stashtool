@@ -1,0 +1,222 @@
+{
+  "id": "preview-timeline",
+  "title": "SJP · 播放页「预览」时间轴",
+  "source": "assets/preview-timeline/sjp-preview-timeline.js",
+  "dist": "sjp-preview-timeline.js",
+  "entryName": "SJP 预览时间轴",
+  "description": "播放页「预览」标签：Stash 风格缩略图时间轴，随播放滚动，点击跳转",
+  "modules": [
+    {
+      "file": "10-constants.js",
+      "title": "常量与状态",
+      "summary": "doc 引用、样式/类名/标签序号、浏览按住时长、滚轮增益、惯性收敛参数（SETTLE_*）、格子尺寸（GAP/MIN/MAX_ITEM_H/TEXT_H）、重同步上限、state 全量字段、日志。",
+      "units": [
+        "doc",
+        "STYLE_ID",
+        "BTN_CLASS",
+        "PANEL_CLASS",
+        "OPEN_CLASS",
+        "TAB_INDEX",
+        "BROWSE_HOLD_MS",
+        "GAIN_SLOW",
+        "GAIN_FAST",
+        "SPEED_SLOW",
+        "SPEED_FAST",
+        "SPEED_EMA",
+        "WHEEL_GAIN",
+        "SETTLE_MIN_MS",
+        "SETTLE_MAX_MS",
+        "SETTLE_MS_PER_PX",
+        "GAP",
+        "MAX_ITEM_H",
+        "MIN_ITEM_H",
+        "TEXT_H",
+        "RESYNC_LIMIT",
+        "state",
+        "log"
+      ]
+    },
+    {
+      "file": "20-styles.js",
+      "title": "样式与元素",
+      "summary": "addStyles（整段 <style>：面板、格子、刻度、高亮、移动端）+ el 建元素。",
+      "units": [
+        "addStyles",
+        "el"
+      ]
+    },
+    {
+      "file": "30-format.js",
+      "title": "时间格式化",
+      "summary": "pad2 / fmtTime（h:mm:ss）。",
+      "units": [
+        "pad2",
+        "fmtTime"
+      ]
+    },
+    {
+      "file": "40-playback.js",
+      "title": "播放器接入",
+      "summary": "ApiClient、PlaybackManager（带 key 的封装）、当前影片 id、播放位置与 seek、总时长、可用 video 元素、暂停判定。",
+      "units": [
+        "apiClient",
+        "withKey",
+        "ensurePlaybackManager",
+        "currentItemId",
+        "positionTicks",
+        "seekTo",
+        "totalSeconds",
+        "usableVideo",
+        "playerPaused"
+      ]
+    },
+    {
+      "file": "50-osd.js",
+      "title": "OSD 元素定位",
+      "summary": "findOsd（Emby 播放器 OSD 容器）+ resetOsdState。",
+      "units": [
+        "findOsd",
+        "resetOsdState"
+      ]
+    },
+    {
+      "file": "55-tabbar.js",
+      "title": "「预览」标签与面板开关",
+      "summary": "makeButton / showTabBar / attachTo（把按钮挂进 OSD 标签栏）/ onBeforeTabChange / openTab / closeTab，以及 OSD 自己收起时的收尾（bindOsdHide/onOsdHideEvent → closeTab）、共享选中条（.emby-tabs-selected-background）的锚点交接与老内核兜底定位。",
+      "units": [
+        "makeButton",
+        "showTabBar",
+        "attachTo",
+        "onBeforeTabChange",
+        "openTab",
+        "closeTab",
+        "supportsAnchoring",
+        "selectionBar",
+        "placeSelectionBar",
+        "resetSelectionBar",
+        "bindOsdHide",
+        "onOsdHideEvent"
+      ]
+    },
+    {
+      "file": "58-expand.js",
+      "title": "预览带拉成整屏网格",
+      "summary": "把手（向上拖，点一下不动）、挂载与状态同步（mountGrip/syncGrip）、条带→网格的位置过渡（visibleCells/flipCells/slideCell/slideThumb/morphToGrid）、enterGrid/leaveGrid（同一批格子就地排成网格）、bleedFull（整屏时左右铺满视口：flex-basis + 负外边距，收回时摘干净）、layoutExpanded（列数与格子几何）、scrollToIndex（跨格才整体滚一行）、morphToStrip/flipBackToStrip（收回动画：展开的逆向）、placeRow/layoutBand/BAND_ROWS（长片懒排：只给视口附近几行写定位）、visibleIndexRange（可见区间按几何算，不逐格量 rect）、onGridUserGesture/onGridScroll（用户翻墙时停跟播）、expand/collapse（收起带淡出）、整屏内容区下拉收起（onPullStart/onPullMove/onPullEnd）、syncExpanded。",
+      "units": [
+        "mountGrip",
+        "syncGrip",
+        "dragListen",
+        "onGripDown",
+        "onGripMove",
+        "onGripUp",
+        "abortDrag",
+        "enterGrid",
+        "leaveGrid",
+        "layoutExpanded",
+        "scrollToIndex",
+        "visibleCells",
+        "flipCells",
+        "slideThumb",
+        "slideCell",
+        "focusIndex",
+        "morphToGrid",
+        "onPullStart",
+        "onPullMove",
+        "onPullEnd",
+        "expand",
+        "fadeSlider",
+        "restoreSlider",
+        "collapse",
+        "resetExpand",
+        "onKeyDown",
+        "syncExpanded",
+        "onGridClick",
+        "bindView",
+        "isExpanded",
+        "isGridMode",
+        "expandDebug",
+        "bleedFull",
+        "viewportW",
+        "visibleIndexRange",
+        "placeRow",
+        "bandRows",
+        "layoutBand",
+        "flipBackToStrip",
+        "morphToStrip",
+        "onGridUserGesture",
+        "onGridScroll"
+      ]
+    },
+    {
+      "file": "60-data.js",
+      "title": "取缩略图并建面板",
+      "summary": "parsePlaylist（Playlist 接口里的缩略图轨道）、load、build（面板骨架 + 格子 DOM + 事件绑定）。",
+      "units": [
+        "parsePlaylist",
+        "load",
+        "build"
+      ]
+    },
+    {
+      "file": "65-geometry.js",
+      "title": "几何：格子高度、位移与中心点",
+      "summary": "bindVideo、layout（按视口高度算每格高度与总宽）、indexAtSeconds（时刻→第几格）、translateFor / applyTranslate / secondsForTranslate / centerIndex / secondsAtX（统一按格子索引轴换算）。",
+      "units": [
+        "bindVideo",
+        "layout",
+        "indexAtSeconds",
+        "translateFor",
+        "applyTranslate",
+        "secondsForTranslate",
+        "centerIndex",
+        "secondsAtX"
+      ]
+    },
+    {
+      "file": "70-browse.js",
+      "title": "浏览态与惯性收敛",
+      "summary": "enterBrowse / exitBrowse（按住进入浏览、松手退出）、gainForSpeed、startSettle（惯性滑动收敛到目标位移）、seekSeconds、updateHighlight（按格子索引轴高亮）。",
+      "units": [
+        "enterBrowse",
+        "exitBrowse",
+        "nowMs",
+        "gainForSpeed",
+        "startSettle",
+        "seekSeconds",
+        "updateHighlight"
+      ]
+    },
+    {
+      "file": "75-loop.js",
+      "title": "跟随播放的主循环",
+      "summary": "onFrame（播放中跟随滚动、重同步）、timeSource（播放位置来源选择）、startLoop / stopLoop。",
+      "units": [
+        "onFrame",
+        "timeSource",
+        "startLoop",
+        "stopLoop"
+      ]
+    },
+    {
+      "file": "80-pointer.js",
+      "title": "指针与滚轮交互",
+      "summary": "stopTouchBubble、onPointerDown / onPointerMove / onPointerUp（拖动 + 惯性 + 松手 seek）、onWheel。",
+      "units": [
+        "stopTouchBubble",
+        "onPointerDown",
+        "onPointerMove",
+        "onPointerUp",
+        "onWheel"
+      ]
+    },
+    {
+      "file": "90-tick.js",
+      "title": "轮询与启动",
+      "summary": "tick（等播放器就绪、挂按钮、按影片变化重建）、start。",
+      "units": [
+        "tick",
+        "start"
+      ]
+    }
+  ]
+}

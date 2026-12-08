@@ -1,0 +1,15 @@
+.git
+.gitignore
+.github
+admin-ui
+config
+config-dev
+docs
+vendor
+stashtool/webui
+stashtool/webclient
+stashtool/emby/plugin_pages
+*.log
+__pycache__
+*.pyc
+.env

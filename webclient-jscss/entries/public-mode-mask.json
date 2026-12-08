@@ -1,0 +1,16 @@
+{
+  "id": "public-mode-mask",
+  "title": "公共模式网页图片模糊遮罩",
+  "source": "src/public-mode-mask/main.js",
+  "dist": "public-mode-mask.js",
+  "entryName": "公共模式模糊遮罩",
+  "description": "公共模式下用 CSS 模糊并压暗网页中的封面、剧照和详情图；只改显示，不处理原图",
+  "modules": [
+    {
+      "file": "main.js",
+      "title": "配置读取与 CSS 遮罩",
+      "summary": "通过现有 CustomCssJS 通道注入；定时读取 PublicMode/Configuration，只切换 body 类，动态卡片自动继承样式。",
+      "units": ["ensureStyle", "setVisible", "clientApi", "refresh"]
+    }
+  ]
+}

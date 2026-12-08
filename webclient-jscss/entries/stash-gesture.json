@@ -1,0 +1,52 @@
+{
+  "id": "stash-gesture",
+  "title": "Stash 客户端 · 播放手势",
+  "source": "assets/stash-gesture/stashgesture-plugins.js",
+  "dist": "stash-gesture.js",
+  "entryName": "Stash 客户端手势",
+  "description": "播放页全屏手势：长按 2×、横拖 seek（驱动原生 OSD 进度条 + 边缘续拖）、右半屏音量、左半屏亮度。从客户端内置插件搬到服务端注入，改手势不用重装 APK。",
+  "modules": [
+    {
+      "file": "env.js",
+      "title": "运行环境",
+      "summary": "window / document 引用（原 AMD 插件没有外层 IIFE 形参，这里统一取全局）。",
+      "units": ["global", "doc"]
+    },
+    {
+      "file": "10-constants.js",
+      "title": "常量与状态",
+      "summary": "诊断版本号 BUILD、提示条/角标样式 id、长按 700ms、ticks 单位（1 秒 = 1e7）、一屏跨度 clamp(片长×0.2, 60s, 900s)、边缘续拖参数（BAND/DWELL/RATE/TICK）、横拖 seek 的动态灵敏度（GAIN_SLOW/FAST + 速度区间 + EMA）、滑动阈值、state 全量字段、log。",
+      "units": ["BUILD", "HINT_ID", "STYLE_ID", "MULTIPLY_ID", "LONG_PRESS_MS", "TICKS_PER_SEC", "SEEK_RATIO", "SEEK_MIN_SEC", "SEEK_MAX_SEC", "EDGE_BAND", "EDGE_DWELL_MS", "EDGE_RATE", "EDGE_TICK_MS", "SEEK_GAIN_SLOW", "SEEK_GAIN_FAST", "SEEK_SPEED_SLOW", "SEEK_SPEED_FAST", "SEEK_SPEED_EMA", "SEEK_STEP_MIN_MS", "SWIPE_START", "VERTICAL_START", "state", "log"]
+    },
+    {
+      "file": "20-modules.js",
+      "title": "Emby 模块接入",
+      "summary": "Emby.importModule 封装（含未就绪重试）、layoutmanager 判 TV、viewmanager 预载、playbackmanager 懒加载、currentPlayer/usable、音量与亮度读取。",
+      "units": ["importModule", "whenReady", "loadLayout", "loadViewManager", "loadPlaybackManager", "currentPlayer", "usable", "volumeOf", "brightnessOf"]
+    },
+    {
+      "file": "30-seek.js",
+      "title": "seek 数值与边缘续拖",
+      "summary": "seekSecondsPerScreen（片长自适应）、seekGainForSpeed（慢拖精细/快划扫远的 smoothstep 增益）、seekByStep（逐段位移按当时手速累加）、applySeek（目标百分比 + 夹取 + 走原生 beginEditing）、边缘续拖的定时器与方向判定。",
+      "units": ["seekSecondsPerScreen", "seekGainForSpeed", "seekByStep", "applySeek", "stopEdgeTimer", "startEdgeTimer", "updateEdge"]
+    },
+    {
+      "file": "40-osd.js",
+      "title": "OSD 与屏幕浮层",
+      "summary": "原生进度条定位（emby-slider）、showNativeOsd（viewmanager 优先、DOM 兜底）、预览时间轴打开时让位、OSD 控件白名单、2× 角标（运行期插入 + 自己的样式，替代客户端 videoosd.html 片段）、音量/亮度提示条。",
+      "units": ["positionSlider", "showNativeOsd", "previewPanelOpen", "onOsdControl", "setMultiply", "showHint"]
+    },
+    {
+      "file": "50-touch.js",
+      "title": "触摸手势",
+      "summary": "touchstart/move/end：长按 2×（优先于横滑，松手还原）、横拖 seek、右半屏音量、左半屏亮度、OSD 控件与预览面板让位、松手提交 endEditing(true, pct)。",
+      "units": ["vibrate", "onTouchStart", "onTouchMove", "onTouchEnd"]
+    },
+    {
+      "file": "main.js",
+      "title": "入口（安装）",
+      "summary": "等 Emby 就绪 → 判 TV → 预载 viewmanager → 加载 playbackManager → 挂 touch 监听；window.__stashGesture 防重复安装；桌面浏览器（maxTouchPoints=0）跳过。",
+      "units": ["install", "boot"]
+    }
+  ]
+}

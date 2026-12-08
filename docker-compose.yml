@@ -1,0 +1,35 @@
+services:
+  stashtool:
+    build: .
+    image: stashtool:local
+    container_name: stashtool
+    restart: unless-stopped
+    working_dir: /app
+    # host 网络：视频流要跟着 Stash 的 302 去拉网盘 CDN 的字节再转发给客户端；
+    # 桥接网络下 CDN（本机公网 IP 回环）连接会被拒，播放起不来。
+    network_mode: host
+    volumes:
+      # 源码直挂（宿主真实路径，见 .env 的 STASHTOOL_SRC）：改完文件自动重载
+      - ${STASHTOOL_SRC:-.}:/app
+      # 可选：预生成的库封面 APNG（没有就留空，服务会自己生成到 config/covers-local）
+      # - /path/to/covers:/app/config/covers:ro
+      # 可选：ffmpeg/ffprobe（库封面动图与 BIF 需要）。镜像不装，挂宿主现成的二进制
+      # - /usr/bin/ffmpeg:/usr/local/bin/ffmpeg:ro
+      # - /usr/bin/ffprobe:/usr/local/bin/ffprobe:ro
+    environment:
+      TZ: Asia/Shanghai
+      PYTHONPATH: /app
+      # host 网络下端口直接绑宿主；8096 常被 Emby 占用，所以默认 18098 / 18097
+      PORT: ${PORT:-18098}
+      ADMIN_PORT: ${ADMIN_PORT:-18097}
+      STASHTOOL_RELOAD: ${STASHTOOL_RELOAD:-1}
+      STASHTOOL_CONFIG_DIR: /app/config
+      # 连接与身份全部来自 .env（不入库）
+      STASH_URL: ${STASH_URL:-http://stash.local:9997}
+      STASH_API_KEY: ${STASH_API_KEY:-}
+      STASH_VERIFY_TLS: ${STASH_VERIFY_TLS:-false}
+      SERVER_ID: ${SERVER_ID:-}
+      SERVER_NAME: ${SERVER_NAME:-Stash 媒体服务器}
+      SJS_USER: ${SJS_USER:-admin}
+      SJS_PASSWORD: ${SJS_PASSWORD:-}
+      ACCESS_TOKEN: ${ACCESS_TOKEN:-}
