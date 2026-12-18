@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import os
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from . import runtime
@@ -340,7 +341,7 @@ def folder_dto(item_id: str, name: str, collection_type: str = "movies",
 def boxset_dto(item_id: str, name: str, *, scene_count: int = 0,
                image: bool = True, birthdate: Optional[str] = None,
                favorite: bool = False, sort_name: Optional[str] = None,
-               parent_id: str = "") -> Dict[str, Any]:
+               parent_id: str = "", created_at: Optional[str] = None) -> Dict[str, Any]:
     """演员/片商/合集磁贴里的子项：Emby 侧统一是 BoxSet 文件夹（上游 sjp 实测 16 键）。
 
     Performer 版本多 PremiereDate/ProductionYear（由 birthdate 推出），
@@ -365,6 +366,16 @@ def boxset_dto(item_id: str, name: str, *, scene_count: int = 0,
     }
     if parent_id:
         dto["ParentId"] = parent_id
+    if created_at:
+        try:
+            dto["DateCreated"] = (
+                datetime.fromisoformat(created_at)
+                .astimezone(timezone.utc)
+                .strftime("%Y-%m-%dT%H:%M:%S")
+                + ".0000000Z"
+            )
+        except (ValueError, TypeError):
+            pass
     if birthdate:
         bd = birthdate
         if len(bd) == 4:

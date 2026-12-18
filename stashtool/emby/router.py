@@ -839,9 +839,9 @@ async def _performer_marker_page(request: Request, marker: str, limit: int, star
 
 
 _CONTAINER_FIELDS = {
-    "performers": "id name image_path scene_count favorite birthdate",
-    "studios": "id name image_path scene_count favorite",
-    "movies": "id name scene_count tags { name }",
+    "performers": "id name image_path scene_count favorite birthdate created_at",
+    "studios": "id name image_path scene_count favorite created_at",
+    "movies": "id name scene_count tags { name } created_at",
 }
 _CONTAINER_PREFIX = {"performers": "performer", "studios": "studio", "movies": "group"}
 
@@ -899,7 +899,8 @@ async def _custom_folders(request: Request, lib: Dict[str, Any], limit: int, sta
                 f"{prefix}-{ident}", row.get("name") or "",
                 scene_count=row.get("scene_count") or 0,
                 favorite=is_group_favorite(row),
-                sort_name=sort_name_for(row.get("name") or "")))
+                sort_name=sort_name_for(row.get("name") or ""),
+                created_at=row.get("created_at")))
         else:
             items_out.append(compat.boxset_dto(
                 f"{prefix}-{ident}", row.get("name") or "",
@@ -907,7 +908,8 @@ async def _custom_folders(request: Request, lib: Dict[str, Any], limit: int, sta
                 image=bool(row.get("image_path")),
                 birthdate=row.get("birthdate") if mode == "performers" else None,
                 favorite=bool(row.get("favorite")),
-                sort_name=sort_name_for(row.get("name") or "")))
+                sort_name=sort_name_for(row.get("name") or ""),
+                created_at=row.get("created_at")))
     return {"Items": items_out,
             "TotalRecordCount": int(payload.get("count") or len(items_out)),
             "StartIndex": start}
@@ -944,7 +946,7 @@ async def _folders(request: Request, parent_id: str, limit: int, start: int, q: 
         pf = ", performer_filter: {filter_favorites: true}" if fav else ""
         data = await stash.query(
             f"query($f: FindFilterType) {{ findPerformers(filter: $f{pf}) {{ count "
-            "performers { id name image_path scene_count favorite birthdate } } }",
+            "performers { id name image_path scene_count favorite birthdate created_at } } }",
             {"f": flt})
         payload = data.get("findPerformers") or {}
         items_out = [
@@ -955,6 +957,7 @@ async def _folders(request: Request, parent_id: str, limit: int, start: int, q: 
                 birthdate=p.get("birthdate"),
                 favorite=bool(p.get("favorite")),
                 sort_name=sort_name_for(p.get("name") or ""),
+                created_at=p.get("created_at"),
             )
             for p in payload.get("performers") or []
         ]
@@ -968,7 +971,7 @@ async def _folders(request: Request, parent_id: str, limit: int, start: int, q: 
         data = await stash.query(
             "query($f: FindFilterType) { findStudios("
             f"studio_filter: {studio_filter}, filter: $f) "
-            "{ studios { id name image_path scene_count favorite } } }", {"f": flt})
+            "{ studios { id name image_path scene_count favorite created_at } } }", {"f": flt})
         payload = {"count": total, **(data.get("findStudios") or {})}
         items_out = [
             compat.boxset_dto(
@@ -977,6 +980,7 @@ async def _folders(request: Request, parent_id: str, limit: int, start: int, q: 
                 image=bool(s.get("image_path")),
                 favorite=bool(s.get("favorite")),
                 sort_name=sort_name_for(s.get("name") or ""),
+                created_at=s.get("created_at"),
             )
             for s in payload.get("studios") or []
         ]
@@ -990,7 +994,7 @@ async def _folders(request: Request, parent_id: str, limit: int, start: int, q: 
                   'depth: -1}}, ' % gtag)
         data = await stash.query(
             "query($f: FindFilterType) { findMovies(" + mf + "filter: $f) { count "
-            "movies { id name scene_count tags { name } } } }", {"f": flt})
+            "movies { id name scene_count tags { name } created_at } } }", {"f": flt})
         payload = data.get("findMovies") or {}
         items_out = [
             compat.boxset_dto(
@@ -998,6 +1002,7 @@ async def _folders(request: Request, parent_id: str, limit: int, start: int, q: 
                 scene_count=g.get("scene_count") or 0,
                 favorite=is_group_favorite(g),
                 sort_name=sort_name_for(g.get("name") or ""),
+                created_at=g.get("created_at"),
             )
             for g in payload.get("movies") or []
         ]

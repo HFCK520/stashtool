@@ -71,9 +71,9 @@ async def _latest_items(request: Request, parent_id: str, limit: int) -> List[Di
     其余（场景库 / 标签库 / 自定义库 / 系列…）出该库范围内的场景。
     上游 sjp 的行为一致：`/Items/Latest?ParentId=<演员库>` 回 BoxSet 数组。
     """
-    from ..router import _CONTAINER_LIBS, _folders
+    from ..router import _CONTAINER_LIBS, _custom_container, _folders
 
-    if parent_id in _CONTAINER_LIBS:
+    if parent_id in _CONTAINER_LIBS or await _custom_container(request, parent_id):
         res = await _folders(request, parent_id, limit, 0, "",
                              sort="created_at", direction="DESC")
         return list(res.get("Items") or [])

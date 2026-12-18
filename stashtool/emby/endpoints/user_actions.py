@@ -76,16 +76,16 @@ _SCENE_FIELDS = (
 )
 
 
-# Resume / Latest 用 sjp 同款**轻量**字段包：不带 created_at / updated_at / 标签 id。
+# Resume / Latest 用 sjp 同款**轻量**字段包：不带 updated_at / 标签 id。
 # 少了 updated_at → ImageTag 版本是 md5('')（上游 sjp 实测 `p29751-d41d8cd9` 那种）；
-# 少了标签 id → GenreItems 为空；少了 created_at → 不出现 DateCreated。
-# 这不是偷懒，是与上游 sjp 逐键对齐的硬要求。
+# 少了标签 id → GenreItems 为空。
+# 带 created_at → 输出 DateCreated，客户端才能按「最近入库」排序首页 Latest 行。
 _LIGHT_SCENE_FIELDS = (
     "id title code date details play_count resume_time last_played_at "
     "files { path basename duration size video_codec audio_codec width height frame_rate bit_rate } "
     "studio { id name tags { name id } parent_studio { id name tags { name id } } } "
     "tags { name } performers { name id image_path } "
-    "captions { language_code caption_type } stash_ids { stash_id }"
+    "captions { language_code caption_type } created_at stash_ids { stash_id }"
 )
 
 
@@ -142,21 +142,6 @@ async def _tag_id_by_name(name: str) -> Optional[str]:
         if (tag.get("name") or "").strip().lower() == name.strip().lower():
             return tag["id"]
     return None
-
-
-def _scene_filter_for_parent(parent_id: str) -> Dict[str, Any]:
-    """ParentId → scene_filter 片段（只覆盖列表里真的会出现的容器类型）。"""
-    if not parent_id:
-        return {}
-    if parent_id.startswith(("performer-", "person-")):
-        return {"performers": {"value": [parent_id.split("-", 1)[1]], "modifier": "INCLUDES"}}
-    if parent_id.startswith("studio-"):
-        return {"studios": {"value": [parent_id.split("-", 1)[1]], "modifier": "INCLUDES"}}
-    if parent_id.startswith("group-"):
-        return {"groups": {"value": [parent_id.split("-", 1)[1]], "modifier": "INCLUDES"}}
-    if parent_id.startswith("tagitem-"):
-        return {"tags": {"value": [parent_id.split("-", 1)[1]], "modifier": "INCLUDES"}}
-    return {}
 
 
 # ------------------------------------------------------------------ 收藏列表
@@ -578,17 +563,23 @@ async def endpoint_user_items_latest(request: Request, user_id: str = ""):
     parent_id = (request.query_params.get("ParentId")
                  or request.query_params.get("parentId") or "")
     if parent_id:
-        from ..router import _CONTAINER_LIBS, _folders, _resolve_library_id
+        from ..router import (_CONTAINER_LIBS, _custom_container, _folders,
+                              _resolve_library_id)
 
         parent_id = _resolve_library_id(request, parent_id)
-        if parent_id in _CONTAINER_LIBS:
+        if parent_id in _CONTAINER_LIBS or await _custom_container(request, parent_id):
             res = await _folders(request, parent_id, limit, start, "",
                                  sort="created_at", direction="DESC")
             return JSONResponse(res.get("Items") or [])
     flt: Dict[str, Any] = {"per_page": min(start + limit, 200), "sort": "created_at",
                            "direction": "DESC"}
     variables: Dict[str, Any] = {"filter": flt}
-    scope = _scene_filter_for_parent(parent_id)
+    # 与 _items 共用同一份 ParentId → scene_filter 翻译：内置库、标签库、
+    # 自定义库（clib-*）都要收窄作用域。之前这里只认 performer/studio/group/tagitem，
+    # clib-* 得到空条件 = 全库，首页「最新JMP/最新FC/…」每一行都是同一批全局最新。
+    from ..router import _scene_scope
+
+    scope = await _scene_scope(request, parent_id)
     if scope:
         variables["scene_filter"] = scope
     q = (
